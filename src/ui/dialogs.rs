@@ -75,7 +75,7 @@ fn marked_lines(app: &mut App, width: usize, height: usize) -> Vec<Line<'static>
         .take(slots)
     {
         let suffix = match entry.kind {
-            Kind::Folder => "/",
+            Kind::Folder => MAIN_SEPARATOR_STR,
             Kind::Link => "@",
             _ => "",
         };

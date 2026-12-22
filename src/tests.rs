@@ -1,5 +1,5 @@
 use std::fs;
-use std::path::Path;
+use std::path::{MAIN_SEPARATOR, Path};
 use std::sync::Arc;
 use std::sync::atomic::Ordering::Relaxed;
 use std::time::{Duration, Instant};
@@ -112,7 +112,7 @@ fn cached_folder_scopes_tree_top_files_duplicates_and_symlinks() {
     browse(&mut app, KeyCode::Right);
     let screen = render(&mut app, 80, 15);
     assert!(
-        screen.contains("nested") && screen.contains("deep/"),
+        screen.contains("nested") && screen.contains(&format!("deep{MAIN_SEPARATOR}")),
         "{screen}"
     );
     #[cfg(unix)]
@@ -365,7 +365,8 @@ fn marks_span_files_tree_and_top_files_without_overlapping_targets() {
     keys(&mut app, "d");
     let review = render(&mut app, 80, 14);
     assert!(
-        review.contains("folder/deep/") && review.contains("alpha.txt"),
+        review.contains(&format!("folder{MAIN_SEPARATOR}deep{MAIN_SEPARATOR}"))
+            && review.contains("alpha.txt"),
         "{review}"
     );
     press(&mut app, KeyCode::Esc);
@@ -377,7 +378,7 @@ fn marks_span_files_tree_and_top_files_without_overlapping_targets() {
     press(&mut app, KeyCode::Delete);
     assert!(matches!(app.dialog, Some(Dialog::TrashMarked)));
     let review = render(&mut app, 80, 14);
-    assert!(review.contains("folder/") && review.contains("alpha.txt"));
+    assert!(review.contains(&format!("folder{MAIN_SEPARATOR}")) && review.contains("alpha.txt"));
     press(&mut app, KeyCode::Esc);
     press(&mut app, KeyCode::Esc);
     assert!(app.marked.is_empty());
@@ -1123,7 +1124,7 @@ fn cleanup_view_ranks_files_and_recursive_folders_together() {
     let screen = render(&mut app, 80, 24);
     let line = screen
         .lines()
-        .find(|line| line.contains("folder/"))
+        .find(|line| line.contains(&format!("folder{MAIN_SEPARATOR}")))
         .unwrap();
     assert!(line.contains("25 B") && line.contains("54%"), "{line}");
     assert!(screen.contains("46 B total"));

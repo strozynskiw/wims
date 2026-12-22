@@ -3,6 +3,7 @@ mod duplicates;
 mod top_files;
 mod tree_view;
 
+use std::path::MAIN_SEPARATOR_STR;
 use std::sync::atomic::Ordering::Relaxed;
 
 use ratatui::Frame;
@@ -419,7 +420,7 @@ fn files(f: &mut Frame, app: &mut App, area: Rect) {
         let index = app.rows[i];
         let entry = &listing.entries[index];
         let (suffix, color) = match entry.kind {
-            Kind::Folder => ("/", FOLDER),
+            Kind::Folder => (MAIN_SEPARATOR_STR, FOLDER),
             Kind::Link => ("@", GOLD),
             Kind::File => ("", TEXT),
             Kind::Other => ("", MUTED),
