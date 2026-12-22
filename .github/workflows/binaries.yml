@@ -57,7 +57,7 @@ jobs:
             macOS)
               cargo build --locked --release --target aarch64-apple-darwin
               lipo -create "target/$TARGET/release/wims" target/aarch64-apple-darwin/release/wims -output "$PACKAGE/wims"
-              lipo -verify_arch x86_64 arm64 "$PACKAGE/wims"
+              lipo "$PACKAGE/wims" -verify_arch x86_64 arm64
               codesign --force --sign - "$PACKAGE/wims"
               codesign --verify --strict "$PACKAGE/wims"
               ;;
