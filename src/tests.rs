@@ -930,7 +930,7 @@ fn marked_trash_review_includes_filtered_marks_and_defaults_to_cancel() {
     let dialog = render(&mut app, 80, 16);
     for label in [
         "Trash 2 marked?",
-        "folder/",
+        &format!("folder{MAIN_SEPARATOR}"),
         "alpha.txt",
         "Filter won't limit Trash",
         "Includes folder contents",
