@@ -1,0 +1,91 @@
+name: Build release binaries
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-universal
+            os: macos-26-intel
+            target: x86_64-apple-darwin
+          - name: linux-x64
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-musl
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+          - name: windows-x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - name: windows-arm64
+            os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      PACKAGE: wims-${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Rust
+        run: |
+          rustup toolchain install stable --profile minimal --target "$TARGET"
+          rustup default stable
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            rustup target add aarch64-apple-darwin
+          fi
+      - name: Build optimized executable
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            export RUSTFLAGS="-C target-feature=+crt-static"
+          fi
+          cargo build --locked --release --target "$TARGET"
+          mkdir "$PACKAGE" dist
+          cp LICENSE "$PACKAGE/"
+          case "$RUNNER_OS" in
+            macOS)
+              cargo build --locked --release --target aarch64-apple-darwin
+              lipo -create "target/$TARGET/release/wims" target/aarch64-apple-darwin/release/wims -output "$PACKAGE/wims"
+              lipo -verify_arch x86_64 arm64 "$PACKAGE/wims"
+              codesign --force --sign - "$PACKAGE/wims"
+              codesign --verify --strict "$PACKAGE/wims"
+              ;;
+            Windows) cp "target/$TARGET/release/wims.exe" "$PACKAGE/" ;;
+            Linux) cp "target/$TARGET/release/wims" "$PACKAGE/" ;;
+          esac
+      - name: Archive and test Unix executable
+        if: runner.os != 'Windows'
+        run: |
+          tar -czf "dist/$PACKAGE.tar.gz" "$PACKAGE"
+          mkdir check
+          tar -xzf "dist/$PACKAGE.tar.gz" -C check
+          "check/$PACKAGE/wims" --version
+          "check/$PACKAGE/wims" --help
+      - name: Archive and test Windows executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $archive = "dist/$env:PACKAGE.zip"
+          Compress-Archive -Path $env:PACKAGE -DestinationPath $archive
+          Expand-Archive -Path $archive -DestinationPath check
+          & "check/$env:PACKAGE/wims.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "check/$env:PACKAGE/wims.exe" --help
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.PACKAGE }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

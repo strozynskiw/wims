@@ -25,6 +25,7 @@ use app::App;
 #[derive(Parser)]
 #[command(
     name = "wims",
+    version,
     about = "Find large files and folders, inspect disk usage and clean up space"
 )]
 struct Cli {

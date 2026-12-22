@@ -1,6 +1,7 @@
 # Wims
 
 [![CI](https://github.com/strozynskiw/wims/actions/workflows/test.yml/badge.svg)](https://github.com/strozynskiw/wims/actions/workflows/test.yml)
+[![Latest release](https://img.shields.io/github/v/release/strozynskiw/wims)](https://github.com/strozynskiw/wims/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-398466)](LICENSE)
 
 Wims is a keyboard-driven terminal file manager for cleaning up disk space. It ranks files and folders together by **space occupied on disk**, keeps the scan in memory as you explore, and estimates what you could free before you move anything to Trash.
@@ -11,7 +12,32 @@ In this sample folder, the 4 GiB disk image occupies **0 B**. The screen recordi
 
 ## Install
 
-Use a recent stable [Rust toolchain](https://rustup.rs/) with Cargo and a terminal on macOS, Linux or Windows.
+Download the archive for your computer and extract it. **No Rust installation is needed.**
+
+| System | Download |
+| --- | --- |
+| macOS | [Apple silicon and Intel](https://github.com/strozynskiw/wims/releases/latest/download/wims-macos-universal.tar.gz) |
+| Linux | [x64](https://github.com/strozynskiw/wims/releases/latest/download/wims-linux-x64.tar.gz) or [ARM64](https://github.com/strozynskiw/wims/releases/latest/download/wims-linux-arm64.tar.gz) |
+| Windows | [x64](https://github.com/strozynskiw/wims/releases/latest/download/wims-windows-x64.zip) or [ARM64](https://github.com/strozynskiw/wims/releases/latest/download/wims-windows-arm64.zip) |
+
+**macOS and Linux** — Open a terminal in the extracted folder and run `./wims ~/Downloads`. To install for your user account, run these commands there.
+
+```sh
+mkdir -p "$HOME/.local/bin"
+install -m 755 wims "$HOME/.local/bin/wims"
+export PATH="$HOME/.local/bin:$PATH"
+wims --version
+```
+
+If needed, add the `export` line to `~/.zshrc` or `~/.bashrc` so new terminals also find Wims.
+
+**Windows** — Choose **Extract All**, open PowerShell in the folder containing `wims.exe`, and run `.\wims.exe "$HOME\Downloads"`. To use `wims` from any folder, add the folder containing `wims.exe` to your user `Path`.
+
+The [release page](https://github.com/strozynskiw/wims/releases/latest) includes SHA-256 checksums. The Mac build is ad hoc signed and has no Apple notarization. The Windows builds have no publisher signature. Your operating system may ask you to confirm the download.
+
+### Build from source
+
+With a recent stable [Rust toolchain](https://rustup.rs/), you can also install from GitHub.
 
 ```sh
 cargo install --git https://github.com/strozynskiw/wims.git --locked
