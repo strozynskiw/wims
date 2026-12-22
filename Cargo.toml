@@ -1,0 +1,29 @@
+[package]
+name = "wims"
+version = "0.1.0"
+edition = "2024"
+description = "A keyboard-driven terminal file manager for finding large files and cleaning up disk space"
+license = "MIT"
+repository = "https://github.com/strozynskiw/wims"
+readme = "README.md"
+keywords = ["disk-usage", "file-manager", "cleanup", "terminal", "tui"]
+categories = ["command-line-utilities", "filesystem"]
+exclude = ["/docs/screenshots/", "/.github/"]
+
+[dependencies]
+ratatui = "0.29"
+crossterm = "0.28"
+clap = { version = "4", features = ["derive"] }
+crossbeam-queue = "0.3"
+twox-hash = "2.1"
+chrono = "0.4"
+trash = "5.4"
+unicode-width = "0.2"
+unicode-segmentation = "1"
+tempfile = "3"
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+rustix = { version = "1.1", features = ["fs"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }
